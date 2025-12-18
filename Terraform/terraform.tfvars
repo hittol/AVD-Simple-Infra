@@ -40,10 +40,12 @@ avd_vnet_address_space                = ["10.0.2.0/23"]
 avd_subnets = {
     "ADSubnet" = {
       address_prefixes                  = ["10.0.2.0/24"]
+      nsg_key                           = "addc-nsg"
       default_outbound_access_enabled   = false
     },    
     "SessionSubnet" = {
       address_prefixes                  = ["10.0.3.0/24"]
+      nsg_key                           = "session-nsg"
       default_outbound_access_enabled   = false
     }
 }
@@ -57,9 +59,22 @@ sa_subnets = {
     }
 }
 
-//수정 필요 및 모듈 nsg 부분 수정
+
 nsg_rule    = {
-  "hub-nsg" = {
+  "addc-nsg" = {
+    rules = [
+      {
+        name                       = "AllowRDPFromAdmin"
+        priority                   = 100
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        destination_port_range     = "3389"
+        source_address_prefix      = "*"
+      }
+    ]
+  },
+  "session-nsg" = {
     rules = [
       {
         name                       = "AllowRDPFromAdmin"
@@ -80,23 +95,23 @@ peer_hub_sa_name  = "peer-hub-to-sa"
 # ===================================================================
 # VM Variables
 # ===================================================================
-//전체 수정 필요
+
 ip_config_name              = "internal"
 ip_address_allocation       = "Static"
-winad_private_ip_address    = "10.0.0.5"
+winad_private_ip_address    = "10.0.2.5"
 
 winad_vm_name               = "Jump-VM"
-winad_VM_Size               = "Jump-VM"
-winad_Disk_Size             = "Standard_D2s_v5" 
+winad_VM_Size               = "Standard_B2s"
+winad_Disk_Size             = 128
 storage_account_type        = "StandardSSD_LRS"
 vm_caching                  = "ReadWrite"
 
 admin_username              = "adminuser"
 
 WindowsServer =   {
-  publisher   =   "canonical"
-  offer       =   "0001-com-ubuntu-server-focal"
-  sku         =   "20_04-lts-gen2"
+  publisher   =   "MicrosoftWindowsServer"
+  offer       =   "WindowsServer"
+  sku         =   "2019-datacenter-gensecond"
   version     =   "latest"
 }
 
@@ -104,15 +119,18 @@ WindowsServer =   {
 # AVD Variables
 # ===================================================================
 
-avd_name = ""
+avd_name = "Test-AVD"
 
-customrdppolicy = ""
-hostpool_type = ""
-maximum_sessions = ""
-hostpool_lb_type = ""
-avdpool_assigntype = ""
-avdpool_expiratedate = ""
-dag_type = ""
+customrdppolicy = "enablecredsspsupport:i:1;videoplaybackmode:i:1;audiomode:i:0;camerastoredirect:s:;devicestoredirect:s:;drivestoredirect:s:;redirectclipboard:i:0;redirectcomports:i:0;redirectprinters:i:0;redirectsmartcards:i:1;redirectwebauthn:i:1;usbdevicestoredirect:s:;use multimon:i:0;"
+hostpool_type = "Personal"
+maximum_sessions = 20
+hostpool_lb_type = "Persistent"
+avdpool_assigntype = "Direct"
+
+//Please set the date to 27 days after the deployment date.
+avdpool_expiratedate = "2026-01-10T23:40:52Z"
+
+dag_type = "Desktop"
 
 # ===================================================================
 # SA Variables

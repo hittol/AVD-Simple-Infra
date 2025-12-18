@@ -115,7 +115,7 @@ variable "winad_VM_Size" {
 }
 
 variable "winad_Disk_Size" {
-  type = string   
+  type = number 
 }
 
 variable "storage_account_type" {

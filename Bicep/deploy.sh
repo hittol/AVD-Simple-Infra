@@ -70,7 +70,7 @@ echo "main.bicep 배포를 시작합니다..."
 az deployment group create \
   --resource-group "$resourceGroupName" \
   --template-file ./main.bicep \
-  --parameters wr_sample.bicepparam \
+  --parameters sample.bicepparam \
   --parameters adminPassword="$adminPassword" vmCount="$vmCount" hostPoolName="$hostPoolName" aadJoin="$aadJoin" vmNameNum="$vmNum"
 
 echo "배포 명령이 실행되었습니다."
